@@ -154,9 +154,14 @@ bind-address: "*"
 # 开启 TUN 虚拟网卡
 tun:
   enable: true
-  stack: system               # 使用系统原生高效协议栈
-  device: "utun1989"          # macOS 为 utun，Linux 可设为 dev://tun0
+  stack: smoltcp              # 推荐使用 smoltcp 用户态协议栈
+  device: "utun1989"          # macOS 为 utun，Linux 可设为 tun0
+  inet4-address: "172.18.0.1/30"
+  inet6-address: "fdfe:dcba:9876::1/126"
   auto-route: true            # 自动接管默认路由
+  # auto-redirect: true       # Linux 旁路由/路由器强烈建议开启，基于 nftables 自动重定向并兼容 OpenWrt fw4
+  # route-exclude-address-set:
+  #   - "cn-ip"               # 配合 auto-redirect 在防火墙层直连绕过大陆 IP
   auto-detect-interface: true # 自动探测物理出口网卡
   dns-hijack:
     - "0.0.0.0:53"            # 劫持所有 53 端口 DNS 请求

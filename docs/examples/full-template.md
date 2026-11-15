@@ -86,11 +86,19 @@ sniffer:
 # ── 9. TUN 虚拟网卡 (TUN Mode) ────────────────────────────────────────────────
 tun:
   enable: false
-  stack: system
+  stack: smoltcp
   device: "utun1989"
-  inet4-address: "198.18.0.1/16"
-  inet6-address: "fd00:fac::1/64"
+  inet4-address: "172.18.0.1/30"
+  inet6-address: "fdfe:dcba:9876::1/126"
   auto-route: true
+  # auto-redirect: true        # Linux 专属：启用 nftables 自动透明重定向（需 auto-route: true）
+  # route-address-set: []      # Linux auto-redirect：引用 ipcidr rule-providers 仅重定向指定集合
+  # route-exclude-address-set: # Linux auto-redirect：引用 ipcidr rule-providers 旁路直连
+  #   - cn-ip
+  # include-interface: []      # Linux auto-redirect：网卡白名单
+  # exclude-interface: []      # Linux auto-redirect：网卡黑名单
+  # include-uid: []            # Linux auto-redirect：本机进程 UID 白名单
+  # exclude-uid: []            # Linux auto-redirect：本机进程 UID 黑名单
   auto-detect-interface: true
   strict-route: true
   dns-hijack:
