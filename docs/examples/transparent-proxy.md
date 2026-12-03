@@ -154,7 +154,7 @@ bind-address: "*"
 # 开启 TUN 虚拟网卡
 tun:
   enable: true
-  stack: smoltcp              # 推荐使用 smoltcp 用户态协议栈
+  stack: smoltcp              # 用户态协议栈（默认即使用 smoltcp）
   device: "utun1989"          # macOS 为 utun，Linux 可设为 tun0
   inet4-address: "172.18.0.1/30"
   inet6-address: "fdfe:dcba:9876::1/126"

@@ -95,6 +95,13 @@ dns2:
 
     # ── 阶段二：Response 路由规则 ─────────────────────────────────────────────
     response:
+      # 响应码过滤：若直连 DNS 返回 NXDOMAIN 或 SERVFAIL，即使无答案 IP 也转向海外清洁 DNS 重查
+      # rcode 列表任一项命中即可，支持不区分大小写的名称及 0–4095 的十进制编号
+      # - from-upstream: direct-dns
+      #   rcode: [NXDOMAIN, SERVFAIL]
+      #   action: requery
+      #   upstream: proxy-dns
+
       # 防投毒重查：若直连 DNS 返回的 IP 命中常见污染网段，立即转向海外清洁 DNS 重查
       - from-upstream: direct-dns
         ip-cidr:
@@ -169,11 +176,12 @@ dns2:
 ---
 
 ### 2. Response 阶段规则 (`routing.response`)
-在上游解析返回真实 IP 后的深度防污染与内容校验引擎：
+在收到上游 DNS 应答后的深度防污染与响应校验引擎（支持按响应状态码及答案 IP 匹配）：
 
 | 字段 | 类型 | 是否必填 | 默认值 | 说明与枚举取值 |
 | :--- | :--- | :--- | :--- | :--- |
 | **`from-upstream`** | 字符串 | 可选 | 无 (所有上游) | 仅对来自特定 upstream `tag` 返回的应答包生效（例如只校验 `direct-dns`）。 |
+| **`rcode`** | 字符串或整数列表 | 可选 | `[]` | 匹配 DNS 响应状态码（RCODE），列表任一项命中即可。支持不区分大小写的标准名称（如 `NOERROR`、`FORMERR`、`SERVFAIL`、`NXDOMAIN`、`REFUSED`、`BADCOOKIE` 等 IANA RCODE）以及 `0–4095` 的十进制编号。即使应答中不含 IP（如 `NXDOMAIN`、`SERVFAIL` 或 `NOERROR` 对应的 `NODATA`），也可单独匹配此条件触发动作（不可与 `fallback` 同用）。 |
 | **`ip-cidr`** | 字符串列表 | 可选 | `[]` | 检查应答包中包含的真实结果 IP 是否命中了这些网段（常用于拦截运营商投毒保留段）。 |
 | **`rule-set`** | 字符串列表 | 可选 | `[]` | 检查应答包中的 IP 是否命中了特定 IP 规则集（如 `proxy-ip-set`）。 |
 | **`domain`** | 字符串列表 | 可选 | `[]` | 关联校验的域名列表。 |
