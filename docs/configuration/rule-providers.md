@@ -87,7 +87,7 @@ rule-providers:
 | :--- | :--- |
 | **`domain`** | **纯域名集合**。文件内部仅包含域名或域名后缀。底层使用高性能前缀/后缀基数树构建，匹配性能最强，内存占用最低。 |
 | **`ipcidr`** | **纯 IP-CIDR 集合**。文件内部仅包含 IPv4 / IPv6 网段。底层构建高效 Radix 前缀树，秒级完成路由裁决。 |
-| **`classical`** | **经典复合模式**。规则集内可以混合包含 `DOMAIN`, `DOMAIN-SUFFIX`, `IP-CIDR`, `GEOIP` 等各类分流规则类型。 |
+| **`classical`** | **经典复合模式**。规则集内可以混合包含 `DOMAIN`、`DOMAIN-SUFFIX`、`DOMAIN-WILDCARD`、`DOMAIN-REGEX`、`IP-CIDR`、`IP-ASN`、`GEOIP` 以及 `AND`/`OR`/`NOT` 复合规则等分流类型（注意：若包含 `IP-ASN`，必须在顶层配置 `asn-mmdb`，否则初始化报错）。 |
 
 ### 2. `format` (文件编码格式)
 

@@ -33,23 +33,24 @@ rules:
 | `DOMAIN` | `DOMAIN,v2ex.com,PROXY` | 仅严格精确匹配该域名，不包含子域名 |
 | `DOMAIN-SUFFIX` | `DOMAIN-SUFFIX,youtube.com,PROXY` | 后缀匹配，匹配该域名及其所有子域名（如 `m.youtube.com`） |
 | `DOMAIN-KEYWORD`| `DOMAIN-KEYWORD,google,PROXY` | 关键字匹配，域名包含该字符串即命中 |
+| `DOMAIN-WILDCARD`| `DOMAIN-WILDCARD,cdn?.*.example.net,PROXY` | 通配符匹配（ASCII 大小写不敏感）：`?` 匹配任意单个字节，`*` 匹配任意长度字符且可跨多级域名标签（如 `*.example.com` 匹配 `a.b.example.com`，但不匹配裸域名 `example.com`）；参数不可为空 |
 | `DOMAIN-REGEX`  | `DOMAIN-REGEX,^.*\.apple\.com$,DIRECT` | 正则表达式匹配 |
-| `GEOSITE`       | `GEOSITE,category-ads-all,REJECT` | 匹配 `geosite.dat` 域名集合（*兼容遗留，⚠️ **必须明确配置 `geosite` 路径与下载**，否则规则将降级为 REJECT*） |
+| `GEOSITE`       | `GEOSITE,category-ads-all,REJECT` | 匹配 `geosite.dat` 域名集合（*兼容遗留，⚠️ **必须显式配置 `geosite` 文件路径**，否则启动/初始化直接报错*） |
 
-::: danger ⚠️ 重要前提：GEO 相关规则必须明确配置数据文件下载
-`clash-rs` **不会**默认内置或隐式静默下载全量地理数据库！
+::: danger ⚠️ 重要前提：GEO / ASN 相关规则必须显式配置数据文件路径
+`clash-rs` **不会**默认内置或自动启用全量地理数据库！
 
-如果你在分流规则中使用了 `GEOSITE`、`GEOIP` 或 `IP-ASN`，**必须在配置文件顶层明确声明对应的数据文件及下载 URL**（详见 [缓存与geo数据](/configuration/profile-and-databases)），或者本地工作目录下已提前放置好对应文件：
-- **`GEOSITE` 规则**：必须显式配置 `geosite: geosite.dat` 及 `geosite-download-url: "..."`。**若未配置且本地不存在该文件，解析将报错并将该规则强制降级为 `REJECT` 拦截！**
-- **`GEOIP` 规则**：必须显式配置 `mmdb: Country.mmdb` 及 `mmdb-download-url: "..."`。**若未配置且本地不存在该文件，查询将直接失效（永远判定为不匹配并打印警告）！**
-- **`IP-ASN` 规则**：必须显式配置 `asn-mmdb: Country-asn.mmdb` 及 `asn-mmdb-download-url: "..."`。
+如果你在分流规则中使用了 `GEOSITE`、`GEOIP` 或 `IP-ASN`，**必须在配置文件顶层显式声明对应的数据文件路径**（详见 [缓存与geo数据](/configuration/profile-and-databases)）；若本地工作目录下不存在对应文件，核心会在启动时尝试从对应的 `*-download-url`（或内置默认地址）下载，下载或解码失败同样会导致启动报错：
+- **`GEOSITE` 规则**：必须显式配置 `geosite: geosite.dat`（推荐同时配置 `geosite-download-url`）。**若未配置 `geosite`，路由或规则集初始化阶段会直接报错并拒绝启动！**
+- **`GEOIP` 规则**：必须显式配置 `mmdb: Country.mmdb`（推荐同时配置 `mmdb-download-url`）。**若未配置 `mmdb`，启动不会报错，但运行时该规则会永远判定为不匹配并打印警告！**
+- **`IP-ASN` 规则**：必须显式配置 `asn-mmdb: Country-asn.mmdb`（推荐同时配置 `asn-mmdb-download-url`）。**若未配置 `asn-mmdb`，无论 `IP-ASN` 出现在主规则、复合逻辑规则还是 `classical` 规则集中，配置校验或规则集加载阶段都将直接报错并拒绝启动！**
 
 > 💡 **首选替代方案**：强烈推荐使用 **[`RULE-SET`](/configuration/rule-providers)** 配合 **MRS 二进制规则集**（来自 [DustinWin/ruleset_geodata](https://github.com/DustinWin/ruleset_geodata/releases#release-mihomo-ruleset)），由提供者自行按需静默拉取，无需挂载数十 MB 的全量数据库，零心智负担！
 :::
 
 ::: tip no-resolve 标志的作用
-当一条规则为 IP 类规则（如 `IP-CIDR`、`GEOIP` 或包含 IP-CIDR 的 `RULE-SET`）时，若客户端发起的是域名请求，`clash-rs` 默认会发起一次 DNS 查询获取其真实 IP 以便进行 IP 匹配。
-若在末尾附加 `,no-resolve`（如 `RULE-SET,cn-ip,DIRECT,no-resolve`），则告诉核心：**若当前请求只有域名，直接跳过此规则，绝不触发 DNS 解析**。这对于防止 DNS 污染和提升性能非常关键。
+当一条规则为 IP 类规则（如 `IP-CIDR`、`GEOIP`、`IP-ASN` 或包含 IP 类规则的 `RULE-SET`）时，若客户端发起的是域名请求，`clash-rs` 默认会发起一次 DNS 查询获取其真实 IP 以便进行匹配。
+若在末尾附加 `,no-resolve`（如 `RULE-SET,cn-ip,DIRECT,no-resolve` 或 `IP-ASN,13335,DIRECT,no-resolve`），则告诉核心：**若当前请求只有域名且尚未解析出目标 IP，直接跳过此规则，绝不触发 DNS 解析**；若前序规则已完成解析或连接目标本身就是 IP，则会直接复用已有 IP 进行匹配。这对于防止 DNS 污染和提升性能非常关键。
 :::
 
 ---
@@ -60,7 +61,8 @@ rules:
 | :--- | :--- | :--- |
 | `IP-CIDR` | `IP-CIDR,192.168.0.0/16,DIRECT` | 目标 IPv4 掩码网段匹配（支持 `,no-resolve`） |
 | `IP-CIDR6` | `IP-CIDR6,2001:db8::/32,DIRECT` | 目标 IPv6 掩码网段匹配（别名 `IP-CIDR`，支持 `,no-resolve`） |
-| `GEOIP` | `GEOIP,CN,DIRECT` | 基于 MaxMind MMDB 匹配目标 IP 归属国（支持 `,no-resolve`；*⚠️ **必须明确配置 `mmdb` 与下载地址**，否则查询直接失效；建议改用 `RULE-SET` 配合 MRS*） |
+| `IP-ASN` | `IP-ASN,13335,DIRECT,no-resolve` | 基于 MaxMind ASN MMDB 匹配目标 IP（IPv4/IPv6）归属自治系统号（ASN），参数须为正整数（`1`～`4294967295`，不带 `AS` 前缀），支持 `,no-resolve`；同一次连接内多条 `IP-ASN` 规则与统计面板共享单次查库结果（*⚠️ **必须显式配置 `asn-mmdb`**，否则配置加载直接报错*） |
+| `GEOIP` | `GEOIP,CN,DIRECT` | 基于 MaxMind MMDB 匹配目标 IP 归属国（支持 `,no-resolve`；*⚠️ **必须显式配置 `mmdb`**，否则运行时永远不匹配并打印警告；建议改用 `RULE-SET` 配合 MRS*） |
 
 ---
 
@@ -122,6 +124,9 @@ rules:
 
   # 示例 4：多层复杂嵌套 — 访问 example.com 且（来源是特定局域网 IP 或特定源端口）时直连
   - AND,((DOMAIN,example.com),(OR,((SRC-IP-CIDR,192.168.0.0/16),(SRC-PORT,7777)))),DIRECT
+
+  # 示例 5：结合通配符域名与目标 ASN（需配置 asn-mmdb）
+  - AND,((DOMAIN-WILDCARD,*.example.com),(IP-ASN,13335,no-resolve)),DIRECT
 ```
 
 ---

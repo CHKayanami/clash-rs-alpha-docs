@@ -52,7 +52,8 @@ cors-allow-origins:
 # 本项目强烈建议通过 rule-providers 按需引入分割好的 mrs 规则，避免加载数十 MB 的全量文件：
 # 获取地址：https://github.com/DustinWin/ruleset_geodata/releases#release-mihomo-ruleset
 # mmdb: Country.mmdb
-# asn-mmdb: Country-asn.mmdb
+# asn-mmdb: Country-asn.mmdb            # 使用 IP-ASN 规则时必须配置
+# asn-mmdb-download-url: "https://github.com/Loyalsoldier/geoip/releases/download/20260101/Country-asn.mmdb"
 # geosite: geosite.dat
 
 # ── 6. 状态持久化 (Profile) ───────────────────────────────────────────────────
@@ -226,6 +227,8 @@ rule-providers:
 rules:
   - DOMAIN-SUFFIX,google.com,PROXY
   - DOMAIN-KEYWORD,github,PROXY
+  - DOMAIN-WILDCARD,cdn?.*.example.net,PROXY
+  # - IP-ASN,13335,DIRECT,no-resolve       # 按目标 ASN 分流（需先启用 asn-mmdb）
   - AND,((DOMAIN,baidu.com),(NETWORK,UDP)),DIRECT
   - RULE-SET,cn-domain,DIRECT
   - RULE-SET,cn-ip,DIRECT,no-resolve

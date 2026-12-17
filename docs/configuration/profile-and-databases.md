@@ -40,8 +40,11 @@ profile:
   规则文件体积仅几十 KB 至几百 KB，基于 Succinct Trie / Radix Tree 二进制直读，实现微秒级加载且内存零冗余。
   
   推荐获取源：**[DustinWin/ruleset_geodata (Mihomo 规则集 Releases)](https://github.com/DustinWin/ruleset_geodata/releases#release-mihomo-ruleset)**
-::: warning ⚠️ 必须明确配置数据下载地址
-`clash-rs` **绝不会默认自带** 任何全量数据库文件。若在分流规则中坚持使用 `GEOSITE` / `GEOIP` / `IP-ASN` 规则，**必须明确配置以下对应的数据文件路径及 `download-url`**（或确保本地工作目录中已有该文件），否则 `GEOSITE` 规则将直接降级为 `REJECT`，`GEOIP` 规则将永远匹配失败！
+::: warning ⚠️ 必须显式配置数据文件路径
+`clash-rs` **绝不会默认自带或隐式启用** 任何全量数据库文件。若在分流规则中使用 `GEOSITE` / `GEOIP` / `IP-ASN` 规则，**必须显式配置对应的数据文件路径**（推荐同时配置稳定的 `*-download-url`；若本地文件不存在且省略 URL，会回退到内置默认地址下载，下载失败将导致启动报错）：
+- 未配置 `geosite` 时，使用 `GEOSITE` 规则会在初始化阶段**直接报错并拒绝启动**；
+- 未配置 `asn-mmdb` 时，使用 `IP-ASN` 规则会在配置校验或规则集加载阶段**直接报错并拒绝启动**；
+- 未配置 `mmdb` 时，`GEOIP` 规则启动不报错，但运行时会**永远匹配失败并打印警告**。
 :::
 
 若出于兼容传统配置的目的，仍可通过以下字段指定本地或远端全量数据包：
@@ -62,12 +65,12 @@ profile:
 
 | 配置字段 | 类型 | 是否必填 | 默认值 | 详细说明与取值 |
 | :--- | :--- | :--- | :--- | :--- |
-| **`mmdb`** | 字符串 (文件路径) | 可选 | 无 | 国家地理 IP 数据库文件路径（MaxMind GeoLite2 `.mmdb` 格式）。*（不推荐，建议改用 mrs 格式的 IP-CIDR provider）* |
-| **`mmdb-download-url`** | 字符串 (URL) | 可选 | 无 | 当本地 `mmdb` 文件不存在时，启动时自动从该 URL 下载。 |
-| **`asn-mmdb`** | 字符串 (文件路径) | 可选 | 无 | 自治系统 ASN 数据库文件路径。用于支持 `IP-ASN` 规则。 |
-| **`asn-mmdb-download-url`** | 字符串 (URL) | 可选 | 无 | 当本地 `asn-mmdb` 文件不存在时的自动下载地址。 |
-| **`geosite`** | 字符串 (文件路径) | 可选 | 无 | GeoSite 域名分类数据库文件路径（v2ray `geosite.dat` 格式）。*（不推荐，建议改用 mrs 格式的 DOMAIN provider）* |
-| **`geosite-download-url`** | 字符串 (URL) | 可选 | 无 | 当本地 `geosite` 文件不存在时的自动下载地址。 |
+| **`mmdb`** | 字符串 (文件路径) | 使用 `GEOIP` 时需配置 | 无 | 国家地理 IP 数据库文件路径（MaxMind GeoLite2 `.mmdb` 格式）。未配置时 `GEOIP` 规则运行时永远不匹配并打印警告。*（不推荐，建议改用 mrs 格式的 IP-CIDR provider）* |
+| **`mmdb-download-url`** | 字符串 (URL) | 可选 | `https://github.com/Loyalsoldier/geoip/releases/latest/download/Country.mmdb` | 当配置了 `mmdb` 且本地文件不存在时，启动时自动从该 URL 下载（URL 含 `force=true` 时强制重下）。 |
+| **`asn-mmdb`** | 字符串 (文件路径) | 使用 `IP-ASN` 时**必填** | 无 | 自治系统 ASN 数据库文件路径（MaxMind GeoLite2 ASN `.mmdb` 格式）。使用 `IP-ASN` 规则（含复合规则及 `classical` 规则集）时必须配置，否则加载报错；同时也会为流量统计与面板连接记录补充 ASN 组织名。 |
+| **`asn-mmdb-download-url`** | 字符串 (URL) | 可选 | `https://git.io/GeoLite2-ASN.mmdb` | 当配置了 `asn-mmdb` 且本地文件不存在时的自动下载地址（URL 含 `force=true` 时强制重下；建议显式指定稳定的镜像地址）。 |
+| **`geosite`** | 字符串 (文件路径) | 使用 `GEOSITE` 时**必填** | 无 | GeoSite 域名分类数据库文件路径（v2ray `geosite.dat` 格式）。使用 `GEOSITE` 规则时必须配置，否则初始化直接报错。*（不推荐，建议改用 mrs 格式的 DOMAIN provider）* |
+| **`geosite-download-url`** | 字符串 (URL) | 可选 | `https://github.com/Loyalsoldier/v2ray-rules-dat/releases/download/202406182210/geosite.dat` | 当配置了 `geosite` 且本地文件不存在时的自动下载地址（URL 含 `force=true` 时强制重下；默认地址版本较旧，建议显式指定）。 |
 
 ---
 
