@@ -25,7 +25,7 @@ proxies:
 
 `name`、`server`、`port`、`password` 必填。`sni` 未指定时使用服务端域名；IP 地址场景应填写证书对应名称。`alpn` 省略或为空时使用 `[h3]`。
 
-`ports` 接受单个端口、范围及逗号组合，需要服务端和网络路径配套支持。混淆目前仅支持 `obfs: salamander`，配置后 `obfs-password` 必填。
+`ports` 接受单个端口、范围及逗号组合，需要服务端和网络路径配套支持；注意：启用 [ECMP 源端口优选](/configuration/ecmp) 时不可配置 `ports`，必须使用固定 `port`。混淆目前仅支持 `obfs: salamander`，配置后 `obfs-password` 必填。
 
 ## 带宽与 QUIC 参数
 

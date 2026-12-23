@@ -23,9 +23,10 @@ hero:
       link: /configuration/dns2
 
 features:
-  - icon: 🦀
-    title: 稳定高效的代理核心
-    details: 面向日常浏览、下载和多设备联网，提供灵活的流量分流与连接管理。
+  - icon: 🚀
+    title: ECMP 源端口优选
+    details: 自动探测 TCP / QUIC 出站低延迟源端口并维护优选端口池，命中更优 ECMP 骨干路径，降低跨境延迟。
+    link: /configuration/ecmp
   - icon: ⚡
     title: Linux 透明代理加速
     details: 在 Linux 上接管应用流量，并加速符合直连规则的连接。
@@ -36,9 +37,11 @@ features:
   - icon: 🎯
     title: 灵活的 DNS 分流
     details: 按域名和解析结果选择 DNS 服务，也可让 DNS 查询经过指定代理。
+    link: /configuration/dns2
   - icon: 🌐
     title: TUN 透明代理
     details: 接管设备的网络流量，无需逐个应用设置代理；按操作系统配置虚拟网卡和路由。
+    link: /configuration/tun
   - icon: 📦
     title: 现代协议与订阅生态
     details: 支持 Shadowsocks、AnyTLS、Hysteria2、TUIC、VLESS、VMess、Trojan 等节点，以及 VLESS 的 REALITY、Encryption 和 XHTTP；可自动更新节点订阅与规则。

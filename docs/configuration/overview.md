@@ -33,6 +33,7 @@
 | **`sniffer`** | 对象 | 可选 | 见章节 | 应用层域名嗅特器配置 | [域名嗅探](/configuration/sniffer) |
 | **`tun`** | 对象 | 可选 | 见章节 | 全局虚拟网卡透明代理模式配置 | [TUN 虚拟网卡](/configuration/tun) |
 | **`ebpf`** | 对象 | 可选 | 见章节 | **Linux eBPF 内核线速透明代理 ⚡** | [eBPF 透明代理](/configuration/ebpf) |
+| **`ecmp`** | 对象 | 可选 | 见章节 | **ECMP 源端口优选全局配置与探测预算 ⚡** | [ECMP 源端口优选](/configuration/ecmp) |
 | **`listeners`** | 数组 | 可选 | `[]` | 细粒度显式入站监听器列表 | [入站协议与 Listeners](/configuration/inbounds) |
 | **`inbound-providers`**| 映射 | 可选 | `{}` | 动态远程入站监听器提供者 | [入站协议与 Listeners](/configuration/inbounds#动态监听器提供者-inbound-providers) |
 | **`proxies`** | 数组 | **必填** (若使用代理) | `[]` | 出站代理节点列表 | [出站代理节点](/configuration/proxies) |
@@ -105,13 +106,15 @@ dns:
     - 223.5.5.5
     - 119.29.29.29
 
-# 4. 高级入站 (可选)
+# 4. 高级入站与优化 (可选)
 tun:
   enable: false
 ebpf:
   enable: false
 sniffer:
   enable: false
+ecmp:
+  port-range: "61000-65535"
 
 # 5. 节点与策略组
 proxies: []

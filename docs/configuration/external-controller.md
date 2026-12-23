@@ -30,7 +30,7 @@ secret: "my_secure_api_token"
 
 ### 内置面板的显著优势
 1. **零网络依赖与秒级加载**：无需在启动时从 GitHub 缓慢拉取动辄数十兆的第三方 ZIP 压缩包，完全避免了由于网络受阻导致启动卡顿或下载失败的问题。
-2. **深度契合与极致性能**：内置支持 Sankey 流量拓扑流向图、基于 uPlot 的毫秒级带宽实时折线图与连接追踪，资源开销极低。
+2. **深度契合与极致性能**：内置支持 Sankey 流量拓扑流向图、基于 uPlot 的毫秒级带宽实时折线图、连接追踪以及专属 **ECMP 源端口优选** 监控、单节点实时开关与重测页面，资源开销极低。
 3. **免维护**：随 `clash-rs` 二进制一同编译发布，永远保持与当前版本 API 契合，无需手动管理静态文件路径。
 
 ---
@@ -46,6 +46,19 @@ secret: "my_secure_api_token"
 | **`external-controller-unix`** | 字符串 (文件路径) | 可选 | 无 (不开启) | **Linux / macOS 专属**。通过 Unix Domain Socket 本地文件暴露控制接口（如 `/tmp/clash-rs.sock`），适合同机进程安全通信。 |
 | **`external-controller-pipe`** | 字符串 (管道名称) | 可选 | 无 (不开启) | **Windows 专属**。通过 Windows 命名管道暴露控制接口（如 `\\.\pipe\clash-rs`），与 Unix Socket 作用对等。 |
 | **`cors-allow-origins`** | 字符串列表 | 可选 | `["*"]` | RESTful API 允许跨域请求的 Origin 白名单域名列表。默认允许所有来源（`"*"`）。 |
+
+---
+
+## 扩展 API 接口
+
+除兼容标准 Clash RESTful API 外，`clash-rs` 控制器还提供以下特色扩展接口：
+
+| 方法与路径 | 说明 |
+| :--- | :--- |
+| **`GET /ecmp`** | 获取全局 ECMP 源端口优选汇总与各启用节点的详细状态、延迟收益与优选端口池快照（详见 [ECMP 源端口优选](/configuration/ecmp#状态监控、内置面板与-rest-api)）。 |
+| **`PATCH /ecmp/{id}`** | 运行时动态切换单个 ECMP 节点的启用/关闭开关（请求体 `{"enabled": true \| false}`，无需重启或修改配置）。 |
+| **`POST /ecmp/{id}/retest`** | 根据 `GET /ecmp` 返回的目标唯一 `id` 立即触发对应节点的 ECMP 重新探测（返回 `202 Accepted`；已关闭节点返回 `409 Conflict`）。 |
+| **`GET /proxies`** | 已配置 ECMP 的出站节点返回对象中会额外包含轻量级 `ecmp` 状态摘要字段。 |
 
 ---
 

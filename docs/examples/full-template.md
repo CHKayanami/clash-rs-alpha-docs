@@ -123,6 +123,18 @@ ebpf:
   host:
     proxy-local: false
 
+# ── 10.5. ECMP 源端口优选全局预算 (可选) ──────────────────────────────────────
+# ecmp:
+#   port-range: "61000-65535"     # 默认优选源端口区间（排除后至少保留 64 个可用端口）
+#   exclude-ports: []             # 全局禁止使用的本地源端口或区间，如 ["62000-62010", "62500"]
+#   global-rate: 12               # 全局探测速率上限 (1-64 次/秒)
+#   global-concurrency: 8         # 全局探测并发上限 (1-64)
+#   selected-rate: 8              # 当前选中节点探测速率上限 (1-64 次/秒)
+#   selected-concurrency: 4       # 当前选中节点探测并发上限 (1-64)
+#   per-target-rate: 2            # 后台未选中节点探测速率上限 (1-32 次/秒)
+#   per-target-concurrency: 2     # 后台未选中节点探测并发上限 (1-32)
+#   cooldown-secs: 125            # 探测结束或本地绑定冲突后的端口冷却时长 (10-600 秒)
+
 # ── 11. 传统 DNS 引擎 ────────────────────────────────────────────────────────
 dns:
   enable: true
@@ -179,6 +191,7 @@ proxies:
     cipher: aes-256-gcm
     password: "password"
     udp: true
+    # ecmp: true                  # 或展开为对象配置 mode/strategy/stock/port-range/ip-version 等
 
 # ── 15. 策略组 (Proxy Groups) ─────────────────────────────────────────────────
 proxy-groups:

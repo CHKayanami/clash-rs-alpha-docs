@@ -42,6 +42,7 @@ proxies:
     udp: true
     tfo: false
     # connect-via: Front-Proxy
+    # ecmp: true
 ```
 
 | 字段 | 说明 |
@@ -51,6 +52,7 @@ proxies:
 | `server` / `port` | 服务端域名或 IP 与端口；Tor、Tailscale、direct、reject 不使用这对字段 |
 | `tfo` | 尝试缩短 TCP 建连时间，默认关闭；可用于 SS、HTTP、Trojan、VLESS，需要网络和服务端支持 |
 | `connect-via` | 先经过另一个节点或策略组，再连接此节点；别名 `dialer-proxy`，支持范围见下文 |
+| `ecmp` | 启用 TCP / QUIC 源端口 ECMP 路径探测与优选；支持 `true`/`false` 简写或结构化对象，不可与 `connect-via` 同节点混用，详情见 [ECMP 源端口优选](/configuration/ecmp) |
 | `udp` | 是否允许该节点承载 UDP；支持范围与默认值见各协议页，不是所有节点都有此字段（HTTP 出站不支持 UDP） |
 
 ### 前置链式代理
@@ -60,6 +62,16 @@ SS、HTTP、SOCKS5、AnyTLS、Trojan、VMess 和 VLESS 支持 `connect-via`。�
 前置目标可以是配置中的节点或策略组。订阅中的节点请先加入策略组，再使用该组名称。
 
 Hysteria2、TUIC、ShadowQUIC、WireGuard、Tailscale、Tor 和 SSH 当前不支持这项设置。
+
+### ECMP 源端口优选
+
+以下 TCP 与 QUIC 出站节点支持配置 `ecmp`，在后台自动探测低延迟源端口并在建连时优先绑定：
+
+- **TCP 出站**（默认库存 `16`）：SS、HTTP、SOCKS5、AnyTLS、Trojan、VMess、VLESS、SSH
+- **QUIC 出站**（默认库存 `4`）：Hysteria2（需使用固定 `port`，不可配置 `ports` 端口跳跃）、TUIC、ShadowQUIC
+
+- 不可与 `connect-via` / `dialer-proxy` 同时配置在同一节点上（链式代理场景请在前置代理节点上启用 `ecmp`）。
+- 详细参数（`mode`、`strategy`、`stock`、`port-range`、`exclude-ports`、`ip-version` 等）及顶层全局探测预算见 [ECMP 源端口优选](/configuration/ecmp)。
 
 ## 传输层与 TLS 安全参数
 
