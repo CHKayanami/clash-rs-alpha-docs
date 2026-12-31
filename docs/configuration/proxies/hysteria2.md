@@ -15,8 +15,10 @@ proxies:
     skip-cert-verify: false
     alpn: [h3]
     # ports: "20000-30000,35000"
-    # obfs: salamander
+    # obfs: gecko
     # obfs-password: example-obfs-password
+    # obfs-min-packet-size: 512
+    # obfs-max-packet-size: 1200
     # up: 50
     # down: 200
 ```
@@ -25,7 +27,22 @@ proxies:
 
 `name`、`server`、`port`、`password` 必填。`sni` 未指定时使用服务端域名；IP 地址场景应填写证书对应名称。`alpn` 省略或为空时使用 `[h3]`。
 
-`ports` 接受单个端口、范围及逗号组合，需要服务端和网络路径配套支持；注意：启用 [ECMP 源端口优选](/configuration/ecmp) 时不可配置 `ports`，必须使用固定 `port`。混淆目前仅支持 `obfs: salamander`，配置后 `obfs-password` 必填。
+`ports` 接受单个端口、范围及逗号组合，需要服务端和网络路径配套支持。启用 [ECMP 源端口优选](/configuration/ecmp) 时不可配置 `ports`，必须使用固定 `port`。
+
+## 流量混淆
+
+默认关闭混淆。启用时，`obfs` 和 `obfs-password` 需与服务端一致。
+
+| 字段 | 默认 / 说明 |
+| --- | --- |
+| `obfs` | 可选 `salamander` 或 `gecko` |
+| `obfs-password` | 启用混淆时必填。Gecko 要求混淆密码至少为 4 字节 |
+| `obfs-min-packet-size` | 仅 Gecko 可用，随机填充的目标包长下限，默认 `512` 字节 |
+| `obfs-max-packet-size` | 仅 Gecko 可用，随机填充的目标包长上限，默认 `1200` 字节 |
+
+Gecko 在 Salamander 的基础上对 QUIC 长包头数据报进行分片和随机填充。目标包长包含 Gecko 帧头和 Salamander 的盐值。分片加上这些开销后若已达到或超过上限，Gecko 会跳过填充，保留完整分片。
+
+两个包长参数均可省略，设为 `0` 时也使用各自的默认值。应用默认值后须满足 `下限 ≤ 上限 ≤ 2048`（字节）。未启用 Gecko 时，将任一包长参数设为非零值会导致配置报错。
 
 ## 带宽与 QUIC 参数
 

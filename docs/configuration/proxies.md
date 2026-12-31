@@ -12,7 +12,7 @@
 | [`vless`](./proxies/vless) | TCP/UDP、多种传输方式、TLS/REALITY、Vision、Encryption、XHTTP |
 | [`vmess`](./proxies/vmess) | 加密代理、TCP/UDP、多种传输方式、TLS、连接复用 |
 | [`trojan`](./proxies/trojan) | TLS 加密、TCP/UDP、WebSocket/gRPC、连接复用 |
-| [`hysteria2`](./proxies/hysteria2) | TCP/UDP、带宽设置、端口跳跃、Salamander 混淆 |
+| [`hysteria2`](./proxies/hysteria2) | TCP/UDP、带宽设置、端口跳跃、Salamander 和 Gecko 混淆 |
 | [`tuic`](./proxies/tuic) | TCP/UDP、连接恢复、拥塞控制设置 |
 | [`anytls`](./proxies/anytls) | TLS 加密、TCP/UDP、连接复用、客户端证书认证 |
 | [`shadowquic`](./proxies/shadowquic) | TCP/UDP、JLS 认证、连接恢复、MTU 调整 |
